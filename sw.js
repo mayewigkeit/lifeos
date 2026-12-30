@@ -1,4 +1,4 @@
-const CACHE_NAME = 'may-life-20261230-1';
+const CACHE_NAME = 'may-life-20261230-2';
 const CORE_FILES = [
   './',
   './index.html',
