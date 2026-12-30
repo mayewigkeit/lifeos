@@ -51,6 +51,9 @@ form{display:grid;gap:8px}textarea{height:90px}[hidden]{display:none!important}
 
 .dory-season{position:relative;display:flex;align-items:center;gap:12px;padding:14px 150px 14px 14px;background:var(--card);border:1px solid var(--line);border-radius:20px;min-height:116px}.dory-season .dory-full{width:82px;height:82px;object-fit:contain;flex:0 0 82px}.dory-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.dory-copy strong{font:700 20px 'Baloo 2',cursive}.dory-copy small{color:var(--soft)}.dory-label{align-self:flex-start;border-radius:99px;background:var(--sage);padding:4px 12px;font-weight:700}.home-level{position:absolute;right:13px;top:12px;width:126px;display:flex;align-items:flex-end;flex-direction:column;gap:1px;text-align:right}.home-level>span{font-size:17px;line-height:1}.home-level b{font:700 13px 'Baloo 2',cursive}.home-level small{font-size:10px;color:var(--soft)}.home-level>i{display:block;width:100%;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px}.home-level em{display:block;height:100%;width:0;background:var(--olive);border-radius:99px}.mood-dory-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}.mood-dory-choice{border:1px solid var(--line);border-radius:13px;padding:5px 3px;background:#fffdf9;display:flex;align-items:center;flex-direction:column;gap:3px;min-width:0}.mood-dory-choice img{width:100%;max-width:100px;aspect-ratio:1;object-fit:contain;border-radius:0}.mood-dory-choice span{font-size:12px;font-weight:700}.mood-dory-choice[aria-pressed=true]{outline:2px solid var(--olive);background:var(--sage)}.mood-actions{display:flex;gap:8px;margin-top:8px}.mood-actions button{flex:1}.mood-actions .quiet{background:transparent}.home-med-done{text-decoration:line-through;color:var(--soft);opacity:.7}
 @media(max-width:600px){.dory-season{padding:12px 112px 12px 10px;gap:8px;min-height:104px}.dory-season .dory-full{width:62px;height:62px;flex-basis:62px}.dory-copy strong{font-size:16px}.home-level{right:9px;top:10px;width:94px}.home-level b{font-size:11px}.home-level small{font-size:9px}.mood-dory-grid{gap:4px}.mood-dory-choice{padding:4px 2px}.mood-dory-choice span{font-size:10px}}
+.dory-season{padding-bottom:42px}
+.dory-countdown-wide{position:absolute;left:14px;right:14px;bottom:11px;margin:0;color:var(--soft);font-size:12px;line-height:1.35;white-space:normal}
+@media(max-width:600px){.dory-countdown-wide{left:12px;right:12px;bottom:9px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style></head><body>
 <aside id="side"><div class="logo">🐾 May Life ♡</div><nav id="nav"></nav></aside>
 <main>
@@ -62,8 +65,9 @@ form{display:grid;gap:8px}textarea{height:90px}[hidden]{display:none!important}
   <div class="dory-copy">
     <strong>Meow da Dory</strong>
     <small id="dory-message">Nossa mascote acompanha as estações do ano.</small>
-    <span class="dory-label" id="dory-theme-label">Dory</span><small id="dory-countdown" hidden></small>
+    <span class="dory-label" id="dory-theme-label">Dory</span>
   </div>
+  <small class="dory-countdown-wide" id="dory-countdown" hidden></small>
   <div class="home-level" aria-label="Seu nível no May Life"><span id="home-level-emoji">🌱</span><b id="home-level-name">Começando</b><small id="home-level-progress">0 XP</small><i><em id="home-level-bar"></em></i></div>
 </section>
 <section class="c home-mood" data-p="ini" id="home-mood"><h2>🐾 Como você está hoje?</h2><p><small>Escolha a Dory que combina com seu dia. ♡</small></p><div class="mood-dory-grid" id="home-mood-options"></div><form id="home-mood-form" hidden><label id="home-mood-selected"></label><textarea id="home-mood-note" maxlength="300" rows="2" placeholder="Quer contar um pouquinho mais? (opcional)"></textarea><div class="mood-actions"><button type="submit">♡ Salvar check-in</button><button type="button" class="quiet" id="home-mood-cancel">Cancelar</button></div></form><small id="home-mood-status"></small></section>
