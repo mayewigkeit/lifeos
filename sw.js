@@ -1,4 +1,36 @@
-const C='may-life-15';
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png','dory-aniversario-feliz.png','dory-aniversario-bem.png','dory-aniversario-normal.png','dory-aniversario-tristinha.png','dory-aniversario-ansiosa.png','dory-ano-novo-feliz.png','dory-ano-novo-bem.png','dory-ano-novo-normal.png','dory-ano-novo-tristinha.png','dory-ano-novo-ansiosa.png','dory-halloween-feliz.png','dory-halloween-bem.png','dory-halloween-normal.png','dory-halloween-tristinha.png','dory-halloween-ansiosa.png','dory-inverno-feliz.png','dory-inverno-bem.png','dory-inverno-normal.png','dory-inverno-tristinha.png','dory-inverno-ansiosa.png','dory-junina-feliz.png','dory-junina-bem.png','dory-junina-normal.png','dory-junina-tristinha.png','dory-junina-ansiosa.png','dory-natal-feliz.png','dory-natal-bem.png','dory-natal-normal.png','dory-natal-tristinha.png','dory-natal-ansiosa.png','dory-padrao-feliz.png','dory-padrao-bem.png','dory-padrao-normal.png','dory-padrao-tristinha.png','dory-padrao-ansiosa.png','dory-pascoa-feliz.png','dory-pascoa-bem.png','dory-pascoa-normal.png','dory-pascoa-tristinha.png','dory-pascoa-ansiosa.png','dory-verao-feliz.png','dory-verao-bem.png','dory-verao-normal.png','dory-verao-tristinha.png','dory-verao-ansiosa.png'])).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}))) });
+const CACHE_NAME = 'may-life-15';
+const CORE_FILES = [
+  './',
+  'index.html',
+  'manifest.json',
+  'icon-192.png',
+  'icon-512.png',
+  'dory-meta-meia.png',
+  'dory-wishlist-tampinha.png'
+];
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(CORE_FILES))
+      .then(() => self.skipWaiting())
+  );
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    fetch(event.request).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      }
+      return response;
+    }).catch(() => caches.match(event.request, { ignoreSearch: true }))
+  );
+});
