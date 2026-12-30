@@ -88,7 +88,13 @@ form{display:grid;gap:8px}textarea{height:90px}[hidden]{display:none!important}
 @media(max-width:600px){.feature-mascot img{height:185px;width:min(260px,78%)}.wishlist-mascot img{height:155px}}
 
 .home-card-wrap{min-width:0;display:flex;flex-direction:column;gap:7px}.home-card-wrap .home-summary-card{width:100%;height:100%}.home-expand{display:block;font-size:11px;color:var(--soft);font-weight:700;margin-top:5px}.home-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;font-size:12px}.home-undo button{padding:6px 9px;font-size:12px}.bill-check-row{display:inline-flex;align-items:center;gap:6px;font-size:12px}.bill-check-row input{width:18px;height:18px}.recipe-card summary{cursor:pointer;font-weight:700}.today-greeting{font-size:13px;color:var(--soft);margin-top:2px}.home-four{grid-template-columns:repeat(2,minmax(0,1fr))}.home-detail-row input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--olive)}.home-med-done{text-decoration:line-through;color:var(--soft)}.med-home-row{padding:8px 0;border-bottom:1px solid var(--line)}.med-home-row:last-child{border:0}@media(max-width:380px){.home-four{grid-template-columns:1fr}}
-[data-p]{display:none}[data-p="ini"]{display:block}[data-p][hidden]{display:none!important}
+/* As páginas são controladas pelo atributo hidden no render(). */
+[data-p]{display:block}
+[data-p][hidden]{display:none!important}
+/* As listas expandidas não devem esticar os cards vizinhos da grade. */
+.home-card-wrap{align-self:start}
+.home-card-wrap .home-summary-card{height:auto;min-height:150px}
+.home-detail-list{width:100%;box-sizing:border-box}
 </style></head><body>
 <aside id="side"><div class="logo">🐾 May Life ♡</div><nav id="nav"></nav></aside>
 <main>
@@ -359,5 +365,5 @@ function renderWishlist(){const root=$('wish-list');root.innerHTML='';wishlist.f
 $('wish-form').onsubmit=e=>{e.preventDefault();wishlist.unshift({name:$('wish-name').value.trim(),price:$('wish-price').value.trim(),link:$('wish-link').value.trim(),note:$('wish-note').value.trim(),addedAt:new Date().toISOString()});saveWish();$('wish-form').reset();$('wish-form').closest('details').open=false;renderWishlist()};
 renderMarket();renderWishlist();renderRecipes();
 
-page='ini';$('data').min='2027-01-01';$('data').max='2027-12-31';$('data').value=hoje()<'2027-01-01'?'2027-01-01':hoje();renderDoryTheme();renderTodayGreeting();renderHomeLevel();renderHomeMood();renderHomeHabits();render();renderHomeHabits();
+page='ini';window.scrollTo(0,0);$('data').min='2027-01-01';$('data').max='2027-12-31';$('data').value=hoje()<'2027-01-01'?'2027-01-01':hoje();renderDoryTheme();renderTodayGreeting();renderHomeLevel();renderHomeMood();renderHomeHabits();render();renderHomeHabits();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
