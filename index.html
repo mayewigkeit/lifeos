@@ -116,6 +116,25 @@ form{display:grid;gap:8px}textarea{height:90px}[hidden]{display:none!important}
     min-width:32px;
   }
 }
+
+.trip-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:14px}
+.trip-category{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px;min-width:0}
+.trip-category-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.trip-category-head h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.trip-category-actions{display:flex;gap:5px;flex-shrink:0}
+.trip-category-actions button,.trip-item-remove{font-size:12px!important;padding:6px 8px!important;min-height:30px}
+.trip-items{list-style:none;padding:0;margin:0}
+.trip-item{display:flex;align-items:center;gap:9px;padding:9px 2px;border-top:1px solid var(--line);min-width:0}
+.trip-item label{display:flex;align-items:center;gap:9px;flex:1;min-width:0;cursor:pointer}
+.trip-item label span{overflow-wrap:anywhere}
+.trip-item.done label span{text-decoration:line-through;opacity:.58}
+.trip-item input{width:19px;height:19px;flex:0 0 auto;accent-color:var(--sage)}
+.trip-item-remove{flex:0 0 auto}
+.trip-add-item{display:flex;gap:7px;margin-top:10px}
+.trip-add-item input{min-width:0;flex:1}
+.trip-add-item button{white-space:nowrap;padding:8px 12px!important}
+.trip-empty{padding:7px 0;color:var(--muted)}
+.trip-progress{font-size:12px;color:var(--muted);margin:0 0 8px}
 </style></head><body>
 <aside id="side"><div class="logo">🐾 May Life ♡</div><nav id="nav"></nav></aside>
 <main>
@@ -169,7 +188,11 @@ form{display:grid;gap:8px}textarea{height:90px}[hidden]{display:none!important}
 <section class="c" data-p="wishlist" hidden><h2>🛍️ Wishlist</h2><p><small>Guarde seus desejos e acompanhe os preços. ✨</small></p><details class="feature-add"><summary>Abrir para adicionar desejo</summary><form id="wish-form"><label>O que você deseja?</label><input id="wish-name" placeholder="Nome do item" required><div class="g"><div><label>Preço atual (R$)</label><input id="wish-price" inputmode="decimal" placeholder="0,00"></div><div><label>Link do produto</label><input id="wish-link" type="url" placeholder="https://..."></div></div><label>Observações</label><textarea id="wish-note" rows="2" placeholder="Cor, modelo, loja..."></textarea><button type="submit">♡ Adicionar à Wishlist</button></form></details><div id="wish-list"></div><div class="feature-mascot wishlist-mascot"><img src="dory-wishlist-tampinha.png" alt="Dory brincando com uma tampinha de Coca-Cola" onerror="this.style.display='none'"></div></section>
 <section class="c" data-p="receitas" hidden><h2>🍰 Meu caderno de receitas</h2><p><small>Guarde suas receitas favoritas, ingredientes e modo de preparo. ♡</small></p>
 <details class="feature-add" id="recipe-add"><summary>Adicionar receita</summary><form id="recipe-form"><label>Nome da receita</label><input id="recipe-name" placeholder="Ex.: Bolo de cenoura" required><label>Categoria</label><select id="recipe-cat"><option>Doces</option><option>Salgados</option><option>Rápidos</option><option>Bebidas</option></select><label>Ingredientes</label><textarea id="recipe-ingredients" rows="4" placeholder="Um ingrediente por linha..." required></textarea><label>Modo de preparo</label><textarea id="recipe-method" rows="5" placeholder="Descreva o preparo..." required></textarea><label>Observações (opcional)</label><textarea id="recipe-notes" rows="2" placeholder="Dicas, substituições..."></textarea><button type="submit">♡ Salvar receita</button></form></details><div id="recipe-list"></div></section>
-<section class="c" data-p="lista-viagem" hidden><h2>🧳 Lista Viagem</h2><strong>Em breve 🐾</strong><p>Esta área ainda vai ganhar vida.</p></section>
+<section class="c" data-p="lista-viagem" id="trip-page" hidden>
+<h2>🧳 Lista Viagem</h2><p><small>Organize tudo o que precisa levar, por categoria. Marque cada item conforme for separando. ♡</small></p>
+<details class="feature-add" id="trip-category-add"><summary>＋ Adicionar categoria</summary><form id="trip-category-form"><label>Nome da categoria</label><input id="trip-category-name" required maxlength="45" placeholder="Ex.: Documentos"><button type="submit">♡ Criar categoria</button></form></details>
+<div id="trip-categories" class="trip-categories"></div>
+</section>
 <section class="c" data-p="lugares" hidden><h2>📍 Lugares</h2><strong>Em breve 🐾</strong><p>Esta área ainda vai ganhar vida.</p></section>
 <section class="c" data-p="assistindo" hidden><h2>🎬 Assistindo</h2><strong>Em breve 🐾</strong><p>Esta área ainda vai ganhar vida.</p></section>
 <section class="c" data-p="cfg" hidden><h2>Cópia de segurança</h2><p>Os dados ficam só neste navegador. Guarde a cópia nas suas notas.</p><textarea id="bk" aria-label="Cópia de segurança"></textarea><button id="gerar">Gerar cópia</button> <button id="rest">Restaurar</button><p id="msg" aria-live="polite"></p></section>
@@ -274,14 +297,18 @@ $('f').onsubmit=e=>{e.preventDefault();let s=$('val').value.replace(/[R$\s]/g,''
  itens.unshift({tipo:aba,desc:$('desc').value.trim(),val,cat:$('cat').value,data:$('data').value,parc:aba==='cartao'?Math.min(48,Math.max(1,parseInt($('parc').value)||1)):1});
  const ok=store.save(itens);$('fala').textContent=ok?'Anotado! 🐾':'Não consegui salvar neste navegador. Gere uma cópia de segurança.';
  ref=new Date($('data').value+'T12:00');ref.setDate(1);$('f').dataset.on='';$('desc').value=$('val').value=$('parc').value='';render()};
-$('gerar').onclick=()=>{$('bk').value=JSON.stringify({version:6,finance:itens,market,wishlist,recipes,goals,tasks,xp,meds,moods,habits,recapPrefs,saving,bills});$('bk').select();$('msg').textContent='Backup completo gerado. Copie e salve este conteúdo em local seguro.'};
-$('rest').onclick=()=>{try{const d=JSON.parse($('bk').value);const f=Array.isArray(d)?d:d.finance;if(!Array.isArray(f)||!f.every(x=>x.val>0&&x.data&&x.tipo))throw 0;itens=f;store.save(f);if(!Array.isArray(d)){market=Array.isArray(d.market)?d.market:[];wishlist=Array.isArray(d.wishlist)?d.wishlist:[];recipes=Array.isArray(d.recipes)?d.recipes:[];goals=Array.isArray(d.goals)?d.goals:[];tasks=Array.isArray(d.tasks)?d.tasks:[];xp=d.xp||{total:0,events:[]};meds=Array.isArray(d.meds)?d.meds:[];moods=Array.isArray(d.moods)?d.moods:[];habits=Array.isArray(d.habits)?d.habits:[];saveHabits();recapPrefs=d.recapPrefs||recapPrefs;saving=Number(d.saving||0);bills=Array.isArray(d.bills)?d.bills:[];saveBills();localStorage.setItem('maylife-saving-milestone-v1',String(saving));saveXP();saveMeds();saveMoods();saveRecap();saveMarket();saveWish();saveRecipes();saveGoals();saveTasks();
+$('gerar').onclick=()=>{$('bk').value=JSON.stringify({version:7,finance:itens,market,wishlist,recipes,tripCategories,goals,tasks,xp,meds,moods,habits,recapPrefs,saving,bills});$('bk').select();$('msg').textContent='Backup completo gerado. Copie e salve este conteúdo em local seguro.'};
+$('rest').onclick=()=>{try{const d=JSON.parse($('bk').value);const f=Array.isArray(d)?d:d.finance;if(!Array.isArray(f)||!f.every(x=>x.val>0&&x.data&&x.tipo))throw 0;itens=f;store.save(f);if(!Array.isArray(d)){market=Array.isArray(d.market)?d.market:[];wishlist=Array.isArray(d.wishlist)?d.wishlist:[];recipes=Array.isArray(d.recipes)?d.recipes:[];if(Array.isArray(d.tripCategories)){tripCategories=d.tripCategories;saveTrip()}goals=Array.isArray(d.goals)?d.goals:[];tasks=Array.isArray(d.tasks)?d.tasks:[];xp=d.xp||{total:0,events:[]};meds=Array.isArray(d.meds)?d.meds:[];moods=Array.isArray(d.moods)?d.moods:[];habits=Array.isArray(d.habits)?d.habits:[];saveHabits();recapPrefs=d.recapPrefs||recapPrefs;saving=Number(d.saving||0);bills=Array.isArray(d.bills)?d.bills:[];saveBills();localStorage.setItem('maylife-saving-milestone-v1',String(saving));saveXP();saveMeds();saveMoods();saveRecap();saveMarket();saveWish();saveRecipes();saveGoals();saveTasks();
 
 renderMarket();renderWishlist();renderRecipes();renderGoals();renderTasks();renderHabits();renderMeds();renderMood();renderHomeMeds();renderHomeLevel();renderHomeMood()}render();$('msg').textContent='Backup restaurado com sucesso!'}catch{$('msg').textContent='Texto inválido. Cole a cópia completa.'}};
 
 $('recipe-form').onsubmit=e=>{e.preventDefault();recipes.unshift({name:$('recipe-name').value.trim(),cat:$('recipe-cat').value,ingredients:$('recipe-ingredients').value.trim(),method:$('recipe-method').value.trim(),notes:$('recipe-notes').value.trim(),addedAt:new Date().toISOString()});saveRecipes();$('recipe-form').reset();$('recipe-form').closest('details').open=false;renderRecipes()};
 const MARKET_KEY='maylife-market-v1',WISH_KEY='maylife-wishlist-v1',RECIPE_KEY='maylife-recipes-v1';
 let market=JSON.parse(localStorage.getItem(MARKET_KEY)||'[]'),wishlist=JSON.parse(localStorage.getItem(WISH_KEY)||'[]'),recipes=JSON.parse(localStorage.getItem(RECIPE_KEY)||'[]');
+const TRIP_KEY='maylife-trip-list-v1';
+const defaultTripCategories=[{id:'docs',name:'📄 Documentos',items:[]},{id:'food',name:'🥪 Alimentação & bebidas',items:[]},{id:'clothes',name:'👕 Roupas',items:[]},{id:'care',name:'🧴 Higiene & cuidados',items:[]},{id:'tech',name:'🔌 Eletrônicos',items:[]},{id:'other',name:'🧳 Outros',items:[]}];
+let tripCategories=(()=>{try{const saved=JSON.parse(localStorage.getItem(TRIP_KEY)||'null');return Array.isArray(saved)?saved:defaultTripCategories.map(c=>({...c,items:[]}))}catch{return defaultTripCategories.map(c=>({...c,items:[]}))}})();
+const saveTrip=()=>localStorage.setItem(TRIP_KEY,JSON.stringify(tripCategories));
 const saveMarket=()=>localStorage.setItem(MARKET_KEY,JSON.stringify(market));
 function marketAddDays(date,days){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+Number(days));return d.toISOString().slice(0,10)}
 function marketAddMonths(date,months){const d=new Date(date+'T12:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+Number(months));const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d.toISOString().slice(0,10)}
@@ -447,6 +474,36 @@ function renderRecipes(){
   card.append(details);const del=document.createElement('button');del.type='button';del.textContent='Excluir';del.onclick=()=>{if(confirm('Excluir esta receita?')){const at=recipes.indexOf(x);if(at>=0)recipes.splice(at,1);saveRecipes();renderRecipes()}};card.append(del);root.append(card);
  });
 }
+function renderTrip(){
+ const root=$('trip-categories');if(!root)return;root.innerHTML='';
+ if(!tripCategories.length){const empty=document.createElement('p');empty.className='trip-empty';empty.textContent='Nenhuma categoria ainda. Adicione a primeira para começar. ♡';root.append(empty);return}
+ tripCategories.forEach(category=>{
+  const card=document.createElement('article');card.className='trip-category';
+  const head=document.createElement('div');head.className='trip-category-head';
+  const title=document.createElement('h3');title.textContent=category.name;
+  const actions=document.createElement('div');actions.className='trip-category-actions';
+  const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';edit.onclick=()=>{const name=prompt('Nome da categoria:',category.name);if(name===null)return;const clean=name.trim();if(!clean)return;category.name=clean;saveTrip();renderTrip()};
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Excluir';remove.onclick=()=>{if(confirm('Excluir a categoria e todos os itens dela?')){tripCategories=tripCategories.filter(x=>x!==category);saveTrip();renderTrip()}};
+  actions.append(edit,remove);head.append(title,actions);card.append(head);
+  const done=(category.items||[]).filter(x=>x.done).length,total=(category.items||[]).length;
+  const progress=document.createElement('p');progress.className='trip-progress';progress.textContent=total?`${done} de ${total} itens separados`:'Nenhum item adicionado';card.append(progress);
+  const list=document.createElement('ul');list.className='trip-items';
+  (category.items||[]).forEach(item=>{
+   const li=document.createElement('li');li.className='trip-item'+(item.done?' done':'');
+   const label=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!item.done;cb.onchange=()=>{item.done=cb.checked;saveTrip();renderTrip()};
+   const text=document.createElement('span');text.textContent=item.name;label.append(cb,text);
+   const del=document.createElement('button');del.type='button';del.className='trip-item-remove';del.textContent='×';del.setAttribute('aria-label','Remover '+item.name);del.onclick=()=>{category.items=category.items.filter(x=>x!==item);saveTrip();renderTrip()};
+   li.append(label,del);list.append(li);
+  });
+  if(!total){const empty=document.createElement('li');empty.className='trip-empty';empty.textContent='Sua lista está vazia por enquanto.';list.append(empty)}
+  card.append(list);
+  const form=document.createElement('form');form.className='trip-add-item';
+  const input=document.createElement('input');input.required=true;input.maxLength=80;input.placeholder='Adicionar item...';input.setAttribute('aria-label','Novo item para '+category.name);
+  const add=document.createElement('button');add.type='submit';add.textContent='＋';add.setAttribute('aria-label','Adicionar item');
+  form.append(input,add);form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name)return;category.items=category.items||[];category.items.push({name,done:false});saveTrip();renderTrip()};card.append(form);root.append(card);
+ });
+}
+$('trip-category-form').onsubmit=e=>{e.preventDefault();const name=$('trip-category-name').value.trim();if(!name)return;tripCategories.push({id:'trip-'+Date.now(),name,items:[]});saveTrip();$('trip-category-form').reset();$('trip-category-add').open=false;renderTrip()};
 function renderWishlist(){const root=$('wish-list');root.innerHTML='';wishlist.forEach((x,i)=>{const days=Math.max(0,Math.floor((Date.now()-new Date(x.addedAt).getTime())/86400000));const card=document.createElement('article');card.className='wish-card';const title=document.createElement('b');title.textContent='♡ '+x.name;const age=document.createElement('div');age.className='wish-meta';age.textContent='Adicionado há '+days+' dia'+(days===1?'':'s');const price=document.createElement('label');price.textContent='Preço atual (R$)';const inp=document.createElement('input');inp.value=x.price||'';inp.placeholder='0,00';inp.inputMode='decimal';inp.onchange=()=>{wishlist[i].price=inp.value;saveWish()};const note=document.createElement('small');note.textContent=x.note||'';card.append(title,age,price,inp,note);if(x.link){const a=document.createElement('a');a.href=x.link;a.target='_blank';a.rel='noopener';a.textContent='🔗 Abrir produto';card.append(a)}const actions=document.createElement('div');actions.className='wish-actions';const edit=document.createElement('button');edit.textContent='Editar link/obs.';edit.onclick=()=>{const link=prompt('Link do produto:',x.link||'');if(link===null)return;const note=prompt('Observações:',x.note||'');if(note===null)return;wishlist[i].link=link;wishlist[i].note=note;saveWish();renderWishlist()};const del=document.createElement('button');del.textContent='Remover';del.onclick=()=>{wishlist.splice(i,1);saveWish();renderWishlist()};actions.append(edit,del);card.append(actions);root.append(card)});if(!wishlist.length)root.innerHTML='<p><small>Ainda não há desejos por aqui. Que tal guardar o primeiro? ✨</small></p>'}
 $('wish-form').onsubmit=e=>{e.preventDefault();wishlist.unshift({name:$('wish-name').value.trim(),price:$('wish-price').value.trim(),link:$('wish-link').value.trim(),note:$('wish-note').value.trim(),addedAt:new Date().toISOString()});saveWish();$('wish-form').reset();$('wish-form').closest('details').open=false;renderWishlist()};
 // Renderizações auxiliares isoladas: uma lista com dados antigos/incompletos
@@ -454,6 +511,7 @@ $('wish-form').onsubmit=e=>{e.preventDefault();wishlist.unshift({name:$('wish-na
 try { renderMarket(); } catch (error) { console.warn('May Life: mercado não pôde ser atualizado na abertura.', error); }
 try { renderWishlist(); } catch (error) { console.warn('May Life: wishlist não pôde ser atualizada na abertura.', error); }
 try { renderRecipes(); } catch (error) { console.warn('May Life: receitas não puderam ser atualizadas na abertura.', error); }
+try { renderTrip(); } catch (error) { console.warn('May Life: lista viagem não pôde ser atualizada na abertura.', error); }
 
 page='ini';window.scrollTo(0,0);$('data').min='2027-01-01';$('data').max='2027-12-31';$('data').value=hoje()<'2027-01-01'?'2027-01-01':hoje();renderDoryTheme();renderTodayGreeting();renderHomeLevel();renderHomeMood();renderHomeHabits();render();renderHomeHabits();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
