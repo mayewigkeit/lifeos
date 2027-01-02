@@ -188,7 +188,7 @@ form{display:grid;gap:8px}textarea{height:90px}[hidden]{display:none!important}
 const $=i=>document.getElementById(i),KEY='lifeos-v1',all=q=>document.querySelectorAll(q);
 // armazenamento isolado aqui: é o que trocamos no upgrade
 const store={load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}},save(d){try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch{return false}}};
-let itens=store.load(),page='ini',aba='gasto',ref=new Date(),movementFilter='all';
+let itens=store.load(),page='ini',aba='gasto',ref=new Date(),movementFilter='all',movementLimit=5;
 const BILL_KEY='maylife-bills-v1';let bills=JSON.parse(localStorage.getItem(BILL_KEY)||'[]');const saveBills=()=>localStorage.setItem(BILL_KEY,JSON.stringify(bills));
 const R=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -264,12 +264,13 @@ function render(){
  const ul=$('lista');ul.textContent='';if(!l.length)ul.innerHTML='<li>Nada por aqui ainda 🐾</li>';
  const annual=itens.filter(x=>x.data.startsWith('2027'));const ar=annual.filter(x=>x.tipo==='rec').reduce((a,x)=>a+x.val,0),ag=annual.filter(desp).reduce((a,x)=>a+x.val,0),ai=annual.filter(x=>x.tipo==='inv').reduce((a,x)=>a+x.val,0);$('ar').textContent=R(ar);$('ag').textContent=R(ag);$('as').textContent=R(ar-ag);$('ai').textContent=R(ai);$('apct').textContent=ar?Math.round(ai/ar*100)+'%':'0%';const ac={};annual.filter(desp).forEach(x=>ac[x.cat]=(ac[x.cat]||0)+x.val);$('annualcats').innerHTML=Object.entries(ac).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span>${k}</span><b>${R(v)} · ${ag?((v/ag)*100).toLocaleString('pt-BR',{maximumFractionDigits:1}):'0'}%</b></li>`).join('')||'<li>Seus registros de 2027 aparecerão aqui 🐾</li>';const av=Array.from({length:12},(_,i)=>annual.filter(x=>desp(x)&&Number(x.data.slice(5,7))===i+1).reduce((a,x)=>a+x.val,0)),amax=Math.max(1,...av);$('annualbars').innerHTML=av.map((v,i)=>`<div title="${R(v)}"><i style="height:${v/amax*80}%"></i><small>${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][i]}</small></div>`).join('');
  refreshHomeOverview();renderHomeLevel();renderHomeMood();renderHomeHabits();renderDoryTheme();renderTodayGreeting();renderBills(m);
- l.forEach(x=>{const li=document.createElement('li'),s=document.createElement('span'),i=document.createElement('small'),v=document.createElement('b'),edit=document.createElement('button'),del=document.createElement('button');
+ l.slice(0,movementLimit).forEach(x=>{const li=document.createElement('li'),s=document.createElement('span'),i=document.createElement('small'),v=document.createElement('b'),edit=document.createElement('button'),del=document.createElement('button');
   s.textContent=x.desc;i.textContent=x.cat+', '+x.data.split('-').reverse().join('/')+(x.parc>1?`, parcela ${Math.max(1,Math.min(x.parc,m-idx(dt(x.data))+1))}/${x.parc}`:'');s.append(i);
   v.className=x.tipo==='rec'?'pos':desp(x)?'neg':'';v.textContent=(x.tipo==='rec'?'+ ':desp(x)?'− ':'')+R(x.tipo==='cartao'?parc(x,m):x.val);
   edit.textContent='✎';edit.title='Editar lançamento';edit.onclick=()=>editMovement(x._index);
   del.textContent='✕';del.title='Excluir lançamento';del.onclick=()=>{if(confirm('Excluir este lançamento?')){itens.splice(x._index,1);store.save(itens);render()}};
   li.append(s,v,edit,del);ul.append(li)});
+ if(l.length>movementLimit){const moreItem=document.createElement('li');moreItem.style.cssText='list-style:none;text-align:center;padding:12px 0';const more=document.createElement('button');more.type='button';more.textContent='Mostrar mais 5';more.onclick=()=>{movementLimit+=5;render()};moreItem.append(more);ul.append(moreItem)}
 
 }
 function moneyToCents(v){let s=String(v||'').replace(/[R$\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return Math.round(Number(s)*100)}
@@ -278,7 +279,7 @@ $('bill-form').onsubmit=e=>{e.preventDefault();const amount=moneyToCents($('bill
 function editMovement(index){const x=itens[index];if(!x)return;const desc=prompt('Descrição:',x.desc);if(desc===null)return;const amount=prompt(x.tipo==='cartao'?'Valor mensal da parcela (R$):':'Valor em reais (ex.: 125,90):',((x.tipo==='cartao'?parc(x,idx(ref)):x.val)/100).toFixed(2).replace('.',','));if(amount===null)return;let raw=amount.replace(/[R$\\s]/g,'');if(raw.includes(','))raw=raw.replace(/\\./g,'').replace(',','.');const val=Math.round(Number(raw)*100);if(!(val>0)){alert('Valor inválido.');return}const cat=prompt('Categoria:',x.cat);if(cat===null)return;const data=prompt('Data (AAAA-MM-DD):',x.data);if(data===null)return;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(data)){alert('Data inválida.');return}x.desc=desc.trim();x.val=x.tipo==='cartao'?val*x.parc:val;x.cat=cat.trim()||x.cat;x.data=data;store.save(itens);render()}
 function openMovementForm(type){aba=type;$('ft').textContent=nomes[aba];$('val').placeholder=aba==='cartao'?'Valor mensal da parcela (ex.: 9,90)':'Valor (ex.: 45,90)';$('cat').innerHTML=cats[aba==='cartao'?'gasto':aba].map(c=>`<option>${c}</option>`).join('');$('parc').hidden=aba!=='cartao';$('f').dataset.on=1;$('movement-add-options').hidden=true;render();$('f').scrollIntoView({behavior:'smooth'})}
 $('add-movement').onclick=()=>{if(movementFilter!=='all'){openMovementForm(movementFilter);return}$('movement-add-options').hidden=!$('movement-add-options').hidden};
-all('#movement-tabs [data-filter]').forEach(b=>b.onclick=()=>{movementFilter=b.dataset.filter;if(movementFilter!=='all')aba=movementFilter;all('#movement-tabs button').forEach(x=>x.classList.toggle('active',x===b));render()});
+all('#movement-tabs [data-filter]').forEach(b=>b.onclick=()=>{movementLimit=5;movementFilter=b.dataset.filter;if(movementFilter!=='all')aba=movementFilter;all('#movement-tabs button').forEach(x=>x.classList.toggle('active',x===b));render()});
 all('[data-a]').forEach(b=>b.onclick=()=>openMovementForm(b.dataset.a));
 $('ant').onclick=()=>{ref.setMonth(ref.getMonth()-1);render()};$('prox').onclick=()=>{ref.setMonth(ref.getMonth()+1);render()};
 $('f').onsubmit=e=>{e.preventDefault();let s=$('val').value.replace(/[R$\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
